@@ -1,0 +1,43 @@
+# Ignore everything by default.
+*
+
+# Keep repository documentation and ignore rules.
+!.gitignore
+!README.md
+
+# Keep analysis source code only.
+!Codes/
+!Codes/*.R
+!Codes/*.Rmd
+!Codes/*.qmd
+
+# Explicitly keep common local/generated files out of version control.
+.DS_Store
+**/.DS_Store
+.Rhistory
+**/.Rhistory
+.RData
+.Rproj.user/
+
+# Data, intermediate objects, plots, tables, reports and archives.
+Objects/
+Plots/
+Tables/
+Results/
+*.rds
+*.RDS
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.txt
+*.sf
+*.gtf
+*.gz
+*.zip
+*.pdf
+*.png
+*.svg
+*.jpg
+*.jpeg
+*.docx

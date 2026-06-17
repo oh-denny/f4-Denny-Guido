@@ -1,0 +1,119 @@
+---
+title: "ExpandPD RNA-seq Revised Analysis Report"
+subtitle: "Update after sample QC correction and meeting feedback"
+output:
+  word_document:
+    toc: true
+    number_sections: true
+  pdf_document:
+    toc: true
+    number_sections: true
+fontsize: 11pt
+geometry: margin=2cm
+papersize: a4
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.align = 'center')
+library(readr); library(dplyr); library(knitr)
+asset_dir <- 'assets'
+sample_compact <- tibble::tribble(
+  ~`Cell type`, ~Control, ~ShortTermPD, ~LongTermPD, ~Total,
+  'HPMC', 3, 2, 3, 8,
+  'HMEC1', 3, 3, 2, 8,
+  'Total', 6, 5, 5, 16
+)
+corrections <- tibble::tribble(
+  ~Correction, ~`Implemented update`,
+  'QC exclusion', 'D18 and D20 removed from all downstream analyses.',
+  'Sample annotation', '17_quant confirmed as ShortTermPD before filtering.',
+  'Cell-type PCA', 'Combined PCA generated for HPMC vs HMEC1.',
+  'ST vs LT comparison', 'LongTermPD vs ShortTermPD contrast added.',
+  'Focused biology', 'IL6/IL17/VEGF/NF-kB/STAT3/AP-1 target analysis added.'
+)
+deg_summary <- tibble::tribble(
+  ~`Cell type`, ~Contrast, ~Upregulated, ~Downregulated, ~`Total DEGs`,
+  'HPMC', 'ShortTermPD vs Control', 453, 432, 885,
+  'HPMC', 'LongTermPD vs Control', 365, 572, 937,
+  'HPMC', 'LongTermPD vs ShortTermPD', 81, 110, 191,
+  'HMEC1', 'ShortTermPD vs Control', 170, 267, 437,
+  'HMEC1', 'LongTermPD vs Control', 188, 199, 387,
+  'HMEC1', 'LongTermPD vs ShortTermPD', 24, 2, 26
+)
+```
+
+# Executive summary
+
+This revised report updates the previous ExpandPD RNA-seq analysis after the requested sample QC correction and meeting feedback. D18 and D20 were removed before downstream analysis, sample annotation was checked, DESeq2 objects were rebuilt, HPMC and HMEC1 were analyzed independently, the LongTermPD vs ShortTermPD contrast was added, and focused IL6/IL17/VEGF/NF-kB/STAT3/AP-1 biology was summarized.
+
+# Requested corrections and implemented updates
+
+```{r corrections-table}
+knitr::kable(corrections)
+```
+
+The removed samples were 07_quant, 08_quant, 17_quant and 18_quant because they correspond to D18/D20 in HPMC and HMEC1.
+
+# Updated sample structure
+
+```{r compact-sample-table}
+knitr::kable(sample_compact)
+```
+
+The full final sample table is available in the supplementary Excel workbook.
+
+# Updated methodology
+
+Salmon quantification files were imported with tximport and summarized at gene level. D18 and D20 were filtered before all downstream analyses. DESeq2 was used for normalization and differential expression, PCA was performed after variance-stabilizing transformation, and ssGSEA used selected Hallmark gene sets. Separate models were fitted for HPMC and HMEC1 with ShortTermPD vs Control, LongTermPD vs Control and LongTermPD vs ShortTermPD contrasts.
+
+# PCA and quality control
+
+```{r fig-pca-all, fig.cap='Figure 1. PCA of all retained samples after QC correction.', out.width='6.0in'}
+knitr::include_graphics(file.path(asset_dir, 'PCA_all_retained_samples.png'))
+```
+
+The combined PCA supports clear transcriptomic separation between HPMC and HMEC1 and supports independent downstream analysis by cell type.
+
+# Differential expression analysis
+
+```{r deg-summary-table}
+knitr::kable(deg_summary)
+```
+
+The DEG summary suggests a stronger transcriptional response in HPMC than in HMEC1, while the LongTermPD vs ShortTermPD contrast directly addresses the requested ST vs LT comparison.
+
+# Focused ExpandPD target-gene analysis
+
+```{r fig-focused-heatmap, fig.cap='Figure 3. Focused ExpandPD target-gene z-score heatmap.', out.width='6.2in'}
+knitr::include_graphics(file.path(asset_dir, 'focused_target_gene_heatmap_zscore.png'))
+```
+
+The focused target-gene heatmap is consistent with inflammatory, angiogenic, adhesion-associated and remodeling signatures involving IL-6/JAK/STAT3, IL-17-related inflammation, VEGF/angiogenesis, NF-kB/AP-1-associated regulation, VCAM1 and ICAM1.
+
+# Pathway-level analysis by ssGSEA
+
+```{r fig-ssgsea-all, fig.cap='Figure 4. ssGSEA Hallmark heatmap for all retained samples.', out.width='6.2in'}
+knitr::include_graphics(file.path(asset_dir, 'ssGSEA_all_retained_samples.png'))
+```
+
+The selected Hallmark pathways include IL6/JAK/STAT3, TNFA/NF-kB, inflammatory response, angiogenesis, hypoxia, epithelial mesenchymal transition, complement, and interferon responses.
+
+# Biological interpretation
+
+The revised RNA-seq results suggest that ShortTermPD and LongTermPD conditions induce distinct transcriptional and pathway-level responses in HPMC and HMEC1. These observations are consistent with inflammatory and angiogenic processes relevant to the manuscript, while avoiding direct causal interpretation.
+
+# Limitations
+
+After QC exclusion, some groups contain only two biological replicates; therefore, differential expression results should be interpreted cautiously and integrated with qPCR, ELISA and functional cell assay data.
+
+# Conclusion
+
+The requested corrections were implemented. D18 and D20 were removed from downstream analyses, HPMC and HMEC1 remained clearly separated at the transcriptomic level, the LongTermPD vs ShortTermPD comparison was added, and focused pathway analysis highlights inflammatory and angiogenesis-associated signatures relevant to the ExpandPD manuscript.
+
+# Supplementary files
+
+Full tables are available in `Results/revised_analysis/20260616_183833/07_Tables/ExpandPD_revised_analysis_tables.xlsx`.
+
+# Supplementary figures
+
+Supplementary figures include cell-type-specific PCA, individual volcano plots, individual DEG barplots, top-DEG heatmaps and cell-type-specific ssGSEA heatmaps. They are stored in the formatted report asset folder and inserted one by one in the rendered DOCX/PDF.
